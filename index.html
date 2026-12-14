@@ -506,6 +506,15 @@ h1{font-size:clamp(40px,4.15vw,60px)}
   #edition .hero-image figcaption > * {max-width:100%; overflow-wrap:anywhere;}
 }
 </style>
+<style id="r36-hero-cinematic">
+#edition .hero-image .bs-turntable-stage {aspect-ratio:4/3!important;height:auto!important;background:var(--paper)!important;border:0!important;border-radius:0!important;box-shadow:none!important;isolation:isolate}
+#edition .hero-image .bs-turntable-stage video.bs-motion-video {transform:none!important;object-fit:contain!important;object-position:center!important;filter:brightness(.995) contrast(1.045) saturate(.96);-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}
+@supports(mask-composite:intersect){#edition .hero-image .bs-turntable-stage video.bs-motion-video {mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 .65%,#000 98.5%,transparent);mask-composite:intersect}}
+#edition .hero-image .r23-motion-toolbar{margin:8px auto!important}
+#edition .hero-image .r23-motion-toolbar button{border:0!important;border-radius:0!important;background:transparent!important;color:var(--muted)!important;font-size:11px!important;letter-spacing:.025em;min-width:0!important}
+#edition .hero-image figcaption{width:min(100%,680px)!important;margin-top:clamp(8px,1.4vw,20px)!important}
+@media(max-width:767px){#edition .hero-image .bs-turntable-stage{max-width:100%!important}#edition .hero-image .r23-motion-toolbar{display:flex!important;margin:0 auto 3px!important}#edition .hero-image .r23-motion-toolbar button{min-height:44px!important}}
+</style>
 </head><body><div id="edition"><a class="skip-link" href="#main">Pređite na sadržaj</a>
 <header class="header"><a aria-label="BIOSPECTRA — početna" class="brand" href="#hero-title"><svg aria-hidden="true" fill="none" viewbox="0 0 36 36"><path d="M4 4h28v28H4z" stroke="currentColor" stroke-width="1.4"></path><circle cx="18" cy="18" r="10" stroke="currentColor" stroke-width="1.4"></circle><path d="M18 4v28" stroke="currentColor" stroke-width="1.4"></path></svg><span>BIOSPECTRA</span></a><nav aria-label="Glavna navigacija" id="navigation"><a href="#fotobiomodulacija">Terapija svetlom</a>
 <a href="#light">Tehnologija</a>
@@ -732,6 +741,8 @@ bind();
     video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;
     video.autoplay=!reducedMotion.matches;
     video.preload='metadata';
+    video.defaultPlaybackRate=0.86;video.playbackRate=0.86;
+    video.addEventListener('loadedmetadata',()=>{video.playbackRate=0.86;});
     video.setAttribute('muted','');video.setAttribute('playsinline','');
     video.setAttribute('webkit-playsinline','');
     video.setAttribute('loop','');
@@ -786,7 +797,7 @@ bind();
     if(!stage||stage.dataset.touchPlayReady==='1')return;
     stage.dataset.touchPlayReady='1';
     const wake=()=>{
-      if(!window.matchMedia('(max-width:767px)').matches)return;
+      if(!window.matchMedia('(max-width:767px)').matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
       const video=stage.querySelector('video.bs-motion-video');
       if(video&&video.paused){
         video.muted=true;
