@@ -591,6 +591,19 @@ h1{font-size:clamp(40px,4.15vw,60px)}
  #edition .hero-image .r38-film:not(.r38-playing) video{transform:none!important}
 }
 </style>
+<style id="r39-hero-size">
+/* R39: reduce the entire film footprint while retaining composition and aspect ratio. */
+#edition .hero-image .bs-turntable-stage {width:80%!important;max-width:704px!important;margin-inline:auto!important;}
+#edition .hero-image figcaption {width:min(80%,704px)!important;}
+@media(max-width:960px){
+ #edition .hero-image .bs-turntable-stage{width:80%!important;max-width:592px!important;}
+ #edition .hero-image figcaption{width:min(80%,592px)!important;}
+}
+@media(max-width:767px){
+ #edition .hero-image .bs-turntable-stage{width:85%!important;max-width:100%!important;}
+ #edition .hero-image figcaption{width:85%!important;}
+}
+</style>
 </head><body><div id="edition"><a class="skip-link" href="#main">Pređite na sadržaj</a>
 <header class="header"><a aria-label="BIOSPECTRA — početna" class="brand" href="#hero-title"><svg aria-hidden="true" fill="none" viewbox="0 0 36 36"><path d="M4 4h28v28H4z" stroke="currentColor" stroke-width="1.4"></path><circle cx="18" cy="18" r="10" stroke="currentColor" stroke-width="1.4"></circle><path d="M18 4v28" stroke="currentColor" stroke-width="1.4"></path></svg><span>BIOSPECTRA</span></a><nav aria-label="Glavna navigacija" id="navigation"><a href="#fotobiomodulacija">Terapija svetlom</a>
 <a href="#light">Tehnologija</a>
