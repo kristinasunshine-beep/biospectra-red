@@ -655,6 +655,9 @@ body{background-color:var(--paper)!important;background-image:none!important}
 .bs-philosophy,.why-section,.design-section,.hospitality-section,.interest-section,.validation-section,.panel,.end-cta{background-color:#f0eee9!important}
 /* A single cropped edge motif per selected chapter. Intervening chapters remain plain. */
 .hero,#oblasti-primene,#validacija{background-image:var(--bs-pattern-right)!important;background-position:right top!important;background-size:var(--bs-pattern-wide) auto!important;background-repeat:no-repeat!important}
+/* R45: the reference motif's guide at SVG y=42 meets the top of the actual lamp frame. */
+#edition .hero{background-position:right calc(var(--bs-hero-line-y,0px) - var(--bs-pattern-wide) * 0.1002386635)!important}
+
 #evolucija,#filozofija,#interest{background-image:var(--bs-pattern-left)!important;background-position:left top!important;background-size:var(--bs-pattern-wide) auto!important;background-repeat:no-repeat!important}
 #evolucija,#validacija,#interest{background-size:var(--bs-pattern-small) auto!important}
 #filozofija{background-position:left bottom!important}
@@ -1013,6 +1016,34 @@ bind();
  }
  window.addEventListener('biospectra:edition-change',setup);
  setup();
+})();
+</script>
+<script id="r45-hero-pattern-alignment">
+(()=>{
+ 'use strict';
+ let observed=null,ro=null,queued=false;
+ function align(){
+  queued=false;
+  const hero=document.querySelector('#edition .hero');
+  const stage=hero?.querySelector('.hero-image .bs-turntable-stage');
+  if(!hero||!stage)return;
+  if(observed!==stage){
+   ro?.disconnect();
+   observed=stage;
+   if(typeof ResizeObserver==='function'){
+    ro=new ResizeObserver(schedule);
+    [hero,stage,hero.querySelector('.hero-image'),hero.querySelector('.hero-copy')].filter(Boolean).forEach(el=>ro.observe(el));
+   }
+  }
+  const y=stage.getBoundingClientRect().top-hero.getBoundingClientRect().top-hero.clientTop;
+  hero.style.setProperty('--bs-hero-line-y',y+'px');
+ }
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(align);}}
+ window.addEventListener('resize',schedule,{passive:true});
+ window.addEventListener('biospectra:edition-change',schedule);
+ window.addEventListener('load',schedule,{once:true});
+ document.fonts?.ready.then(schedule);
+ schedule();
 })();
 </script>
 </body></html>
