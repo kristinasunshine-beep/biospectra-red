@@ -534,6 +534,63 @@ h1{font-size:clamp(40px,4.15vw,60px)}
 .bs-direct-foot .quiet{font-size:11px;margin-left:7px}
 @media(max-width:767px){.bs-direct-channels{margin-top:32px}.bs-direct-link{gap:12px;padding:19px 0}.bs-direct-head{flex-wrap:wrap}}
 </style>
+<style id="r38-cinematic-film">
+/* A new 16-second editorial montage, using only the approved product imagery. */
+#edition .hero-image .bs-turntable-stage {
+  aspect-ratio:4/3!important; background:#d7c6b3!important;
+  overflow:hidden!important; isolation:isolate; contain:layout paint;
+}
+#edition .hero-image .bs-turntable-stage video.bs-motion-video {
+  position:absolute!important; inset:0!important; width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center!important;
+  mask-image:none!important;-webkit-mask-image:none!important;
+  transform-origin:50% 53%!important;
+  transform:scale(1.015)!important;
+  filter:contrast(1.11) saturate(.89) brightness(.94)!important;
+  animation:r38-wide 16s linear infinite;
+}
+#edition .hero-image .bs-turntable-stage .r38-shot{
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;z-index:2;
+  background:#30251f;animation-duration:16s;animation-timing-function:linear;animation-iteration-count:infinite;
+}
+#edition .hero-image .r38-shot img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:54% 27%;
+  filter:contrast(1.16) brightness(.83) saturate(.92);
+  transform-origin:54% 27%;animation:r38-macro-camera 16s linear infinite;
+}
+#edition .hero-image .r38-shot--macro{animation-name:r38-macro}
+#edition .hero-image .r38-shot--edge{animation-name:r38-edge}
+#edition .hero-image .r38-shot--edge img{
+  object-position:55% 63%;transform-origin:55% 72%;
+  filter:contrast(1.15) brightness(.81) saturate(.85);
+  animation:r38-edge-camera 16s linear infinite;
+}
+#edition .hero-image .r38-studio-light{
+  position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse at 43% 33%,transparent 19%,rgba(29,18,12,.08) 43%,rgba(29,18,12,.35) 100%),
+    linear-gradient(115deg,rgba(255,231,198,.14),transparent 40%,rgba(25,15,10,.12) 100%);
+  animation:r38-light 16s linear infinite;
+}
+#edition .hero-image .r38-film:not(.r38-playing) video,
+#edition .hero-image .r38-film:not(.r38-playing) .r38-shot,
+#edition .hero-image .r38-film:not(.r38-playing) .r38-shot img,
+#edition .hero-image .r38-film:not(.r38-playing) .r38-studio-light{animation-play-state:paused!important}
+@keyframes r38-wide{
+  0%{transform:scale(1.015)} 30%{transform:scale(1.075)}
+  32%,66%{transform:scale(1.075)}
+  69%{transform:scale(1.10)} 91%{transform:scale(1.025)}
+  100%{transform:scale(1.015)}
+}
+@keyframes r38-macro{0%,29%{opacity:0}32%,48%{opacity:1}51%,100%{opacity:0}}
+@keyframes r38-edge{0%,48%{opacity:0}51%,65%{opacity:1}69%,100%{opacity:0}}
+@keyframes r38-macro-camera{0%,29%{transform:scale(1.20) translate(1%,2%)}51%,100%{transform:scale(1.43) translate(-3%,-1%)}}
+@keyframes r38-edge-camera{0%,48%{transform:scale(2.35) translate(7%,-1%)}69%,100%{transform:scale(2.58) translate(3%,-3%)}}
+@keyframes r38-light{0%,100%{opacity:.75}31%{opacity:1}48%{opacity:.65}65%{opacity:.95}83%{opacity:.52}}
+@media(prefers-reduced-motion:reduce){
+ #edition .hero-image .r38-film:not(.r38-playing) .r38-shot{opacity:0!important}
+ #edition .hero-image .r38-film:not(.r38-playing) video{transform:none!important}
+}
+</style>
 </head><body><div id="edition"><a class="skip-link" href="#main">Pređite na sadržaj</a>
 <header class="header"><a aria-label="BIOSPECTRA — početna" class="brand" href="#hero-title"><svg aria-hidden="true" fill="none" viewbox="0 0 36 36"><path d="M4 4h28v28H4z" stroke="currentColor" stroke-width="1.4"></path><circle cx="18" cy="18" r="10" stroke="currentColor" stroke-width="1.4"></circle><path d="M18 4v28" stroke="currentColor" stroke-width="1.4"></path></svg><span>BIOSPECTRA</span></a><nav aria-label="Glavna navigacija" id="navigation"><a href="#fotobiomodulacija">Terapija svetlom</a>
 <a href="#light">Tehnologija</a>
@@ -701,8 +758,8 @@ bind();
   function syncButton(){
     if(!video||!button)return;
     const playing=!video.paused&&!video.ended;
-    button.textContent=playing?label('Ⅱ  Pauziraj rotaciju','Ⅱ  Pause rotation'):label('▶  Pokreni rotaciju','▶  Play rotation');
-    button.setAttribute('aria-label',playing?label('Pauziraj rotaciju','Pause rotation'):label('Pokreni rotaciju','Play rotation'));
+    button.textContent=playing?label('Ⅱ  Pauziraj film','Ⅱ  Pause film'):label('▶  Pokreni film','▶  Play film');
+    button.setAttribute('aria-label',playing?label('Pauziraj film','Pause film'):label('Pokreni film','Play film'));
     button.setAttribute('aria-pressed',String(playing));
   }
   function pause(){if(video&&!video.paused) video.pause();syncButton();}
@@ -735,8 +792,8 @@ bind();
     video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;
     video.autoplay=!reducedMotion.matches;
     video.preload='metadata';
-    video.defaultPlaybackRate=0.86;video.playbackRate=0.86;
-    video.addEventListener('loadedmetadata',()=>{video.playbackRate=0.86;});
+    video.defaultPlaybackRate=0.92;video.playbackRate=0.92;
+    video.addEventListener('loadedmetadata',()=>{video.playbackRate=0.92;});
     video.setAttribute('muted','');video.setAttribute('playsinline','');
     video.setAttribute('webkit-playsinline','');
     video.setAttribute('loop','');
@@ -745,8 +802,21 @@ bind();
     const source=document.createElement('source');source.src=URL_VIDEO;source.type='video/mp4';
     video.appendChild(source);
     stage.prepend(video);
+    stage.classList.add('r38-film');
+    const macro=window.imageAssets?.['/assets/v4-detail.webp'];
+    if(macro){
+      const shot=document.createElement('div');shot.className='r38-shot r38-shot--macro';shot.setAttribute('aria-hidden','true');
+      const img=new Image();img.alt='';img.src=macro;shot.appendChild(img);stage.appendChild(shot);
+    }
+    const edge=document.createElement('div');edge.className='r38-shot r38-shot--edge';edge.setAttribute('aria-hidden','true');
+    const edgeImg=new Image();edgeImg.alt='';edgeImg.src=URL_POSTER;edge.appendChild(edgeImg);stage.appendChild(edge);
+    const lighting=document.createElement('div');lighting.className='r38-studio-light';lighting.setAttribute('aria-hidden','true');stage.appendChild(lighting);
+    const filmStage=stage;
+    video.addEventListener('playing',()=>filmStage.classList.add('r38-playing'));
+    ['pause','waiting','ended','error'].forEach(evt=>video.addEventListener(evt,()=>filmStage.classList.remove('r38-playing')));
+
     const bar=document.createElement('div');bar.className='r23-motion-toolbar';
-    bar.setAttribute('role','group');bar.setAttribute('aria-label',label('Rotacija proizvoda','Product rotation'));
+    bar.setAttribute('role','group');bar.setAttribute('aria-label',label('Film o proizvodu','Product film'));
     button=document.createElement('button');button.type='button';bar.appendChild(button);stage.after(bar);
     button.addEventListener('click',()=>{
       if(!video.paused){userPaused=true;pause();}else{userPaused=false;play(true);}
@@ -794,6 +864,8 @@ bind();
       if(!window.matchMedia('(max-width:767px)').matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
       const video=stage.querySelector('video.bs-motion-video');
       if(video&&video.paused){
+        const control=stage.parentElement?.querySelector('.r23-motion-toolbar button');
+        if(control){control.click();return;}
         video.muted=true;
         const p=video.play();
         if(p&&typeof p.catch==='function')p.catch(()=>{});
