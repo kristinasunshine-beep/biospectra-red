@@ -664,7 +664,7 @@ body{background-color:var(--paper)!important;background-image:none!important}
 @media(max-width:767px){:root{--bs-pattern-wide:clamp(280px,82vw,390px);--bs-pattern-small:clamp(235px,66vw,320px)}}
 @media print{.hero,#oblasti-primene,#validacija,#evolucija,#filozofija,#interest{background-image:none!important}}
 </style>
-<style>.gallery-modal>img{object-fit:contain}.inside-section .text-link{margin-right:18px}</style><style id="r53-studio">
+<style>.gallery-modal>img{display:block;width:auto;height:auto;max-width:100%;aspect-ratio:auto;margin-inline:auto;object-fit:contain;background:transparent}.inside-section .text-link{margin-right:18px}</style><style id="r53-studio">
 #edition .hero-image .bs-turntable-stage .r42-film-canvas,#edition .hero-image .bs-turntable-stage video.bs-motion-video{
 inset:0!important;width:100%!important;height:100%!important;filter:none!important;
 mask-image:linear-gradient(to right,transparent,#000 20%,#000 80%,transparent),linear-gradient(to bottom,transparent,#000 6%,#000 92%,transparent)!important;
@@ -830,7 +830,7 @@ bind();
 (() => {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js?v=53', {scope:'./'})
+    navigator.serviceWorker.register('./service-worker.js?v=54', {scope:'./'})
       .catch(err => console.warn('BIOSPECTRA PWA: service worker unavailable', err));
   }, {once:true});
 })();
