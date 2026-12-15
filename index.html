@@ -664,7 +664,13 @@ body{background-color:var(--paper)!important;background-image:none!important}
 @media(max-width:767px){:root{--bs-pattern-wide:clamp(280px,82vw,390px);--bs-pattern-small:clamp(235px,66vw,320px)}}
 @media print{.hero,#oblasti-primene,#validacija,#evolucija,#filozofija,#interest{background-image:none!important}}
 </style>
-<style>.gallery-modal>img{object-fit:contain}.inside-section .text-link{margin-right:18px}</style></head><body><div id="edition"><a class="skip-link" href="#main">Pređite na sadržaj</a>
+<style>.gallery-modal>img{object-fit:contain}.inside-section .text-link{margin-right:18px}</style><style id="r53-studio">
+#edition .hero-image .bs-turntable-stage .r42-film-canvas,#edition .hero-image .bs-turntable-stage video.bs-motion-video{
+inset:0!important;width:100%!important;height:100%!important;filter:none!important;
+mask-image:linear-gradient(to right,transparent,#000 20%,#000 80%,transparent),linear-gradient(to bottom,transparent,#000 6%,#000 92%,transparent)!important;
+mask-composite:intersect!important;
+}
+</style></head><body><div id="edition"><a class="skip-link" href="#main">Pređite na sadržaj</a>
 <header class="header"><a aria-label="BIOSPECTRA — početna" class="brand" href="#hero-title"><svg aria-hidden="true" fill="none" viewbox="0 0 36 36"><path d="M4 4h28v28H4z" stroke="currentColor" stroke-width="1.4"></path><circle cx="18" cy="18" r="10" stroke="currentColor" stroke-width="1.4"></circle><path d="M18 4v28" stroke="currentColor" stroke-width="1.4"></path></svg><span>BIOSPECTRA</span></a><nav aria-label="Glavna navigacija" id="navigation"><a href="#fotobiomodulacija">Terapija svetlom</a>
 <a href="#light">Tehnologija</a>
 <a href="#oblasti-primene">Primena</a>
@@ -824,7 +830,7 @@ bind();
 (() => {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js?v=52', {scope:'./'})
+    navigator.serviceWorker.register('./service-worker.js?v=53', {scope:'./'})
       .catch(err => console.warn('BIOSPECTRA PWA: service worker unavailable', err));
   }, {once:true});
 })();
@@ -839,8 +845,8 @@ bind();
 (() => {
   'use strict';
   // A single identical video on desktop and mobile, without picture-mode switching.
-  const URL_VIDEO = new URL('assets/hero-r51.mp4', document.baseURI).href;
-  const URL_POSTER = new URL('assets/hero-r51-poster.webp', document.baseURI).href;
+  const URL_VIDEO = new URL('assets/hero-r53.mp4', document.baseURI).href;
+  const URL_POSTER = new URL('assets/hero-r53-poster.webp', document.baseURI).href;
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   let stage=null, video=null, button=null, observer=null;
   let inView=true, userPaused=false, epoch=0;
@@ -964,19 +970,8 @@ bind();
    const w=Math.max(480,Math.min(1200,Math.round(stage.clientWidth*(window.devicePixelRatio||1))));
    const h=Math.round(w*(stage.clientHeight/Math.max(1,stage.clientWidth)||.75));
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-   const scale=Math.min(w*.86/sw,h*.90/sh);
-   const dw=Math.round(sw*scale*.924),dh=Math.round(sh*scale),x=Math.floor((w-dw)/2),y=Math.floor((h-dh)/2),right=w-x-dw,bottom=h-y-dh;
    try{
-    // Extend the actual outermost pixels of each frame, with identical color at every join.
-    ctx.drawImage(source,0,0,sw,1,x,0,dw,y);
-    ctx.drawImage(source,0,sh-1,sw,1,x,y+dh,dw,bottom);
-    ctx.drawImage(source,0,0,1,sh,0,y,x,dh);
-    ctx.drawImage(source,sw-1,0,1,sh,x+dw,y,right,dh);
-    ctx.drawImage(source,0,0,1,1,0,0,x,y);
-    ctx.drawImage(source,sw-1,0,1,1,x+dw,0,right,y);
-    ctx.drawImage(source,0,sh-1,1,1,0,y+dh,x,bottom);
-    ctx.drawImage(source,sw-1,sh-1,1,1,x+dw,y+dh,right,bottom);
-    ctx.drawImage(source,0,0,sw,sh,x,y,dw,dh);
+    ctx.drawImage(source,0,0,sw,sh,0,0,w,h);
     stage.classList.add('r42-painted');
    }catch(_){stage.classList.remove('r42-painted');}
   }
