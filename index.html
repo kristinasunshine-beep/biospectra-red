@@ -824,7 +824,7 @@ bind();
 (() => {
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js?v=50', {scope:'./'})
+    navigator.serviceWorker.register('./service-worker.js?v=51', {scope:'./'})
       .catch(err => console.warn('BIOSPECTRA PWA: service worker unavailable', err));
   }, {once:true});
 })();
@@ -839,8 +839,8 @@ bind();
 (() => {
   'use strict';
   // A single identical video on desktop and mobile, without picture-mode switching.
-  const URL_VIDEO = new URL('assets/hero-rotation.mp4', document.baseURI).href;
-  const URL_POSTER = new URL('assets/hero-rotation-poster.webp', document.baseURI).href;
+  const URL_VIDEO = new URL('assets/hero-r51.mp4', document.baseURI).href;
+  const URL_POSTER = new URL('assets/hero-r51-poster.webp', document.baseURI).href;
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   let stage=null, video=null, button=null, observer=null;
   let inView=true, userPaused=false, epoch=0;
