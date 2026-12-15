@@ -83,30 +83,81 @@ function assembly(){
 function gallery(){
  const c=document.createElement('canvas');c.width=960;c.height=720;const x=c.getContext('2d');x.fillStyle='#f6f4ef';x.fillRect(0,0,960,720);const tmp=document.createElement('canvas');tmp.width=960;tmp.height=720;model(tmp.getContext('2d'),960,720,-.38,.88);x.drawImage(tmp,0,0);window.imageAssets['/assets/v4-form.webp']=c.toDataURL('image/png');window.imageAssets['/assets/v4-hero.webp']=window.imageAssets['/assets/v4-form.webp'];window.imageAssets['/assets/v4-detail.webp']=diagram(true);window.imageAssets['/assets/v4-layers.webp']=assembly();window.imageAssets['/assets/r46-airflow.webp']=diagram();
 }
-let dispose=()=>{},paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* R49: photographic parallax from the approved product render.
+   Original photo supplies the real grain, aperture geometry, edge lighting and wordmark.
+   A restrained two-plane yaw approximation avoids inventing unseen surfaces. */
+const photo=new Image();
+let photoReady=false,cutout=null,dispose=()=>{},paused=matchMedia('(prefers-reduced-motion: reduce)').matches,serial=0;
+function preparePhoto(){
+ const c=document.createElement('canvas');c.width=1440;c.height=1018;
+ const x=c.getContext('2d');x.save();
+ x.beginPath();
+ x.moveTo(137,309);x.bezierCurveTo(135,259,151,234,188,222);
+ x.bezierCurveTo(214,211,235,207,272,204);
+ x.lineTo(419,192);x.bezierCurveTo(449,189,463,196,490,202);
+ x.lineTo(522,211);x.bezierCurveTo(550,219,563,237,563,270);
+ x.lineTo(563,824);x.bezierCurveTo(563,854,554,874,529,883);
+ x.lineTo(302,914);x.bezierCurveTo(274,924,247,920,220,910);
+ x.lineTo(175,897);x.bezierCurveTo(146,887,137,861,137,827);x.closePath();
+ x.clip();x.drawImage(photo,0,0,1440,1018);x.restore();return c;
+}
+function studio(ctx,w,h,yaw){
+ ctx.clearRect(0,0,w,h);
+ const bg=ctx.createLinearGradient(0,0,0,h);
+ bg.addColorStop(0,'#eee4d9');bg.addColorStop(.69,'#e3d6c8');bg.addColorStop(1,'#cbb8a7');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ function pool(cx,cy,rx,ry,stops){ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);const g=ctx.createRadialGradient(0,0,0,0,0,1);stops.forEach(([p,c])=>g.addColorStop(p,c));ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();}
+ pool(w*.36,h*.24,w*.76,h*.83,[[0,'rgba(255,252,244,.65)'],[1,'rgba(255,252,244,0)']]);
+ const scale=h*.72/728,base=.41,side=Math.sin(yaw)/Math.sin(base),face=Math.cos(yaw)/Math.cos(base);
+ const left=113*side,right=313*face,anchor=w*.5+(left-right)*scale*.5;
+ const bottom=h*.85,top=bottom-728*scale;
+ pool(w*.5-w*.07,bottom+h*.012,w*.42,h*.08,[[0,'rgba(207,57,36,.31)'],[.45,'rgba(231,94,61,.16)'],[1,'rgba(225,85,45,0)']]);
+ pool(w*.5+w*.08,bottom+h*.008,w*.32,h*.052,[[0,'rgba(63,37,23,.28)'],[.6,'rgba(73,45,29,.12)'],[1,'rgba(73,45,29,0)']]);
+ pool(w*.5,bottom-h*.005,(left+right)*scale*.53,h*.018,[[0,'rgba(50,30,19,.56)'],[.55,'rgba(50,30,19,.24)'],[1,'rgba(50,30,19,0)']]);
+ if(!cutout)return;
+ // Both projected surfaces share the same seam. Texture and all original details stay intact.
+ const d=yaw-base;
+ function plane(x0,x1,factor,shear){
+  ctx.save();
+  ctx.transform(scale*factor,scale*shear,0,scale,anchor,top);
+  ctx.translate(-250,-192);
+  ctx.beginPath();ctx.rect(x0,0,x1-x0,1018);ctx.clip();ctx.drawImage(cutout,0,0);ctx.restore();
+ }
+ plane(0,250.5,side,-d*.21);
+ plane(250,1440,face,d*.12);
+}
 function mount(){
- dispose();gallery();
+ dispose();const epoch=++serial;
+ gallery();
+ if(window.bsApprovedRenders&&!en()){
+  window.imageAssets['/assets/v4-detail.webp']=window.bsApprovedRenders.concept;
+  window.imageAssets['/assets/r46-airflow.webp']=window.bsApprovedRenders.airflow;
+ }
  const stage=document.querySelector('#edition .hero-image .bs-turntable-stage');if(!stage)return;
- stage.replaceChildren();stage.classList.add('r46-stage');
+ stage.replaceChildren();stage.classList.add('r46-stage','r49-photographic');
  const canvas=document.createElement('canvas');canvas.className='r46-model';canvas.setAttribute('aria-hidden','true');stage.appendChild(canvas);
  const ctx=canvas.getContext('2d');if(!ctx)return;
  const bar=document.createElement('div');bar.className='r46-controls';const btn=document.createElement('button');btn.type='button';bar.appendChild(btn);stage.after(bar);
- let raf=0,visible=true,a=-.38,last=0,phase=0;
+ let raf=0,visible=true,phase=0,last=0;
  const sync=()=>{btn.textContent=paused?tr('▶ Pokreni rotaciju','▶ Start rotation'):tr('Ⅱ Pauziraj rotaciju','Ⅱ Pause rotation');btn.setAttribute('aria-pressed',String(!paused));};
- function paint(){const w=Math.max(300,Math.min(1100,Math.round(stage.clientWidth*Math.min(devicePixelRatio||1,2))));const h=Math.round(w*.75);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}const scene=document.createElement('canvas');scene.width=w;scene.height=h;const sc=scene.getContext('2d');model(sc,w,h,a,.78);
- ctx.clearRect(0,0,w,h);
- const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#e9dfd4');bg.addColorStop(.64,'#e4d6c8');bg.addColorStop(1,'#d4c1af');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- const light=ctx.createRadialGradient(w*.36,h*.24,0,w*.36,h*.24,w*.66);light.addColorStop(0,'rgba(255,250,239,.68)');light.addColorStop(1,'rgba(255,250,239,0)');ctx.fillStyle=light;ctx.fillRect(0,0,w,h);
- const floor=ctx.createLinearGradient(0,h*.76,0,h);floor.addColorStop(0,'rgba(112,81,58,0)');floor.addColorStop(.3,'rgba(112,81,58,.035)');floor.addColorStop(1,'rgba(112,81,58,.10)');ctx.fillStyle=floor;ctx.fillRect(0,h*.76,w,h*.24);
- ctx.drawImage(scene,0,0);}
- function tick(t){raf=0;if(paused||!visible||document.hidden){last=0;return;}if(last)phase+=Math.min(t-last,100)*2*Math.PI/34000;last=t;a=-.08-.30*Math.cos(phase);paint();raf=requestAnimationFrame(tick);}
- function start(){if(!raf&&!paused&&visible&&!document.hidden)raf=requestAnimationFrame(tick);}
+ function paint(){const w=Math.max(300,Math.min(1200,Math.round(stage.clientWidth*Math.min(devicePixelRatio||1,2))));const h=Math.round(w*.75);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}studio(ctx,w,h,.36+.12*Math.cos(phase));}
+ function tick(t){raf=0;if(paused||!visible||document.hidden||!photoReady){last=0;return;}if(last)phase+=Math.min(t-last,100)*2*Math.PI/18000;last=t;paint();raf=requestAnimationFrame(tick);}
+ function start(){if(!raf&&!paused&&visible&&!document.hidden&&photoReady)raf=requestAnimationFrame(tick);}
  btn.onclick=()=>{paused=!paused;last=0;sync();if(paused){cancelAnimationFrame(raf);raf=0;}else start();};
- const ro=typeof ResizeObserver==='function'?new ResizeObserver(paint):null;ro?.observe(stage);const io=typeof IntersectionObserver==='function'?new IntersectionObserver(e=>{visible=e[0].isIntersecting;last=0;if(visible)start();},{threshold:.02}):null;io?.observe(stage);
+ const ro=typeof ResizeObserver==='function'?new ResizeObserver(paint):null;ro?.observe(stage);
+ const io=typeof IntersectionObserver==='function'?new IntersectionObserver(e=>{visible=e[0].isIntersecting;last=0;if(visible)start();},{threshold:.02}):null;io?.observe(stage);
  const visibility=()=>{last=0;if(!document.hidden)start();};document.addEventListener('visibilitychange',visibility);
- paint();sync();start();dispose=()=>{cancelAnimationFrame(raf);ro?.disconnect();io?.disconnect();bar.remove();document.removeEventListener('visibilitychange',visibility);};
- document.querySelectorAll('[data-image="/assets/v4-form.webp"]').forEach(img=>{img.src=window.imageAssets['/assets/v4-form.webp'];});
+ function ready(){if(epoch!==serial)return;paint();
+  const still=document.createElement('canvas');still.width=960;still.height=720;studio(still.getContext('2d'),960,720,.41);
+  const url=still.toDataURL('image/jpeg',.94);window.imageAssets['/assets/v4-form.webp']=url;window.imageAssets['/assets/v4-hero.webp']=url;
+  document.querySelectorAll('[data-image="/assets/v4-form.webp"]').forEach(img=>{img.src=url;});start();}
+ if(photoReady)ready();else photo.addEventListener('load',ready,{once:true});
+ paint();sync();
+ dispose=()=>{cancelAnimationFrame(raf);ro?.disconnect();io?.disconnect();bar.remove();document.removeEventListener('visibilitychange',visibility);photo.removeEventListener('load',ready);};
 }
+photo.addEventListener('load',()=>{cutout=preparePhoto();photoReady=true;},{once:true});
+photo.src=window.bsApprovedRenders.concept;
 window.addEventListener('biospectra:edition-change',mount);
 mount();
 })();
