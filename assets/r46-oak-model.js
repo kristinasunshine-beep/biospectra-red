@@ -1,0 +1,83 @@
+/* BIOSPECTRA R46 — conceptual oak enclosure, 100 × 160 × 45 mm. */
+(()=>{
+"use strict";
+const en=()=>document.documentElement.lang.startsWith('en');
+const tr=(sr,english)=>en()?english:sr;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const svgURI=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+const leaf='M0 0 H0.5 A39 39 0 0 1 39 39 A39 39 0 0 1 0 0 Z';
+// Two complementary quarter-circle lens shapes, three rows. No extra ribs.
+function drawLeaf(ctx,x,y,w,h,flip){
+ ctx.save();ctx.translate(x+(flip?w:0),y);ctx.scale(flip?-w:w,h);
+ ctx.beginPath();ctx.moveTo(0,1);ctx.bezierCurveTo(0,.43,.43,0,1,0);ctx.bezierCurveTo(1,.57,.57,1,0,1);ctx.closePath();
+ const g=ctx.createLinearGradient(0,0,1,1);g.addColorStop(0,'#770b03');g.addColorStop(.34,'#e91b0a');g.addColorStop(.76,'#ff5831');g.addColorStop(1,'#ff9265');
+ ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#ffc38c';ctx.lineWidth=.016;ctx.stroke();ctx.restore();
+}
+function texture(w,h,kind){
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,w,h*.1);g.addColorStop(0,'#ae8054');g.addColorStop(.22,'#d5aa7c');g.addColorStop(.61,'#e1bd92');g.addColorStop(1,'#b98656');x.fillStyle=g;x.fillRect(0,0,w,h);
+ let seed=473;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ for(let i=0;i<w*2;i++){let p=rnd()*w; x.beginPath();x.moveTo(p,-8);x.bezierCurveTo(p+(rnd()-.5)*7,h*.32,p+(rnd()-.5)*8,h*.67,p+(rnd()-.5)*6,h+8);x.strokeStyle=rnd()>.48?'rgba(100,55,24,.10)':'rgba(255,235,196,.18)';x.lineWidth=.35+rnd()*.8;x.stroke();}
+ if(kind==='front'){
+  x.strokeStyle='#785034';x.lineWidth=1.4;x.beginPath();x.roundRect(w*.083,h*.047,w*.834,h*.775,19);x.stroke();
+  x.strokeStyle='rgba(255,232,195,.65)';x.lineWidth=1;x.beginPath();x.roundRect(w*.083+2,h*.047+2,w*.834-4,h*.775-4,18);x.stroke();
+  const a=w*.36,b=h*.225,gap=w*.025,l=w*.127;
+  for(let i=0;i<3;i++){let y=h*.077+i*(b+h*.014);drawLeaf(x,l,y,a,b,i!==0);drawLeaf(x,l+a+gap,y,a,b,i===0);}
+  x.fillStyle='#392b20';x.font='500 '+Math.round(w*.037)+'px sans-serif';x.textAlign='center';
+  const chars='B I O S P E C T R A';x.fillText(chars,w/2,h*.887);
+  x.shadowBlur=12;x.shadowColor='#ff9d45';x.fillStyle='#fff2c4';x.beginPath();x.roundRect(w*.35,h*.922,w*.3,h*.014,5);x.fill();x.shadowBlur=0;
+ }
+ if(kind==='back'){
+  x.strokeStyle='#85603d';x.lineWidth=1.5;x.beginPath();x.roundRect(w*.075,h*.046,w*.85,h*.908,20);x.stroke();
+  x.fillStyle='#423429';for(const yy of [.048,.944]){x.beginPath();x.roundRect(w*.16,h*yy,w*.68,h*.012,3);x.fill();}
+ }
+ return c;
+}
+const front=texture(500,800,'front'),back=texture(500,800,'back'),side=texture(225,800,'side');
+function model(ctx,W,H,angle,scale=1){
+ ctx.clearRect(0,0,W,H);const s=Math.min(W/150,H/185)*scale;const ca=Math.cos(angle),sa=Math.sin(angle),tilt=.11,ct=Math.cos(tilt),st=Math.sin(tilt);
+ const P=(x,y,z)=>[W*.5+(x*ca+z*sa)*s,H*.48+(y*ct+(-x*sa+z*ca)*st)*s,(-x*sa+z*ca)*ct-y*st];
+ const outline=[];const r=7;for(let k=0;k<4;k++){let cx=k===0||k===3?-50+r:50-r,cy=k<2?-80+r:80-r;for(let j=0;j<=10;j++){let a=(-Math.PI+k*Math.PI/2)+j*Math.PI/20;outline.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}}
+ // ordered rounded rectangle starts at top-left left edge, then top, right, bottom.
+ const poly=pts=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();};
+ const shadow=ctx.createRadialGradient(W*.5,H*.48+80*s,1,W*.5,H*.48+80*s,58*s);shadow.addColorStop(0,'rgba(68,42,28,.22)');shadow.addColorStop(1,'rgba(68,42,28,0)');ctx.save();ctx.translate(W*.5,H*.48+80*s);ctx.scale(1,.18);ctx.translate(-W*.5,-H*.48-80*s);ctx.fillStyle=shadow;ctx.fillRect(0,0,W,H*2);ctx.restore();
+ const faces=[];
+ for(let i=0;i<outline.length;i++){const a=outline[i],b=outline[(i+1)%outline.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])<.001)continue;const pts=[P(...a,-22.5),P(...b,-22.5),P(...b,22.5),P(...a,22.5)];faces.push({pts,z:pts.reduce((n,p)=>n+p[2],0)/4,side:true,a,b});}
+ for(const z of [-22.5,22.5]){const pts=outline.map(p=>P(...p,z));faces.push({pts,z:pts.reduce((n,p)=>n+p[2],0)/pts.length,face:z>0?front:back,zz:z});}
+ faces.sort((a,b)=>a.z-b.z);
+ for(const f of faces){ctx.save();poly(f.pts);ctx.clip();if(f.face){const a=P(-50,-80,f.zz),b=P(50,-80,f.zz),d=P(-50,80,f.zz);ctx.transform((b[0]-a[0])/500,(b[1]-a[1])/500,(d[0]-a[0])/800,(d[1]-a[1])/800,a[0],a[1]);if(f.zz<0){ctx.translate(500,0);ctx.scale(-1,1);}ctx.drawImage(f.face,0,0);}
+ else {const [a,b,c,d]=f.pts;ctx.transform((d[0]-a[0])/225,(d[1]-a[1])/225,(b[0]-a[0])/800,(b[1]-a[1])/800,a[0],a[1]);ctx.drawImage(side,0,0);ctx.fillStyle='rgba(73,39,13,.13)';ctx.fillRect(0,0,225,800);}
+ ctx.restore();}
+}
+const defs='<defs><linearGradient id="wood"><stop stop-color="#c49a6d"/><stop offset=".5" stop-color="#e4bf95"/><stop offset="1" stop-color="#b48556"/></linearGradient><marker id="cold" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#427e9d"/></marker><marker id="hot" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b84c36"/></marker></defs>';
+function diagram(isDetail=false){
+ const T=(x,y,t,size=16)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="#292925">'+esc(t)+'</text>';
+ const header='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 570" font-family="Arial,sans-serif">'+defs+'<rect width="900" height="570" fill="#f6f4ef"/>'+T(38,40,'B I O S P E C T R A',17)+'<path d="M38 53h38" stroke="#bc3429" stroke-width="2"/>';
+ if(isDetail)return svgURI(header+T(38,94,tr('Uklapanje frontalnog panela','Flush-fitted front panel'),28)+'<rect x="120" y="150" width="300" height="330" rx="36" fill="url(#wood)"/><rect x="152" y="182" width="236" height="268" rx="22" fill="#8e6240"/><rect x="152" y="182" width="236" height="268" rx="22" fill="#e4bf95" stroke="#6f4b2f" stroke-width="2"/><path d="M172 420V204H366" fill="none" stroke="#f7dbb5" stroke-width="2"/><path d="M388 230H490" stroke="#6f4b2f"/>'+T(505,226,tr('Zaseban panel · 2 mm','Separate panel · 2 mm'))+T(505,249,tr('U ravni sa obodom','Flush with housing'))+'<path d="M420 382H490" stroke="#6f4b2f"/>'+T(505,378,tr('CNC glodano ležište','CNC-milled seat'))+T(38,540,tr('Konceptualni detalj · tolerancije se definišu na prototipu','Concept detail · tolerances to be confirmed on prototype'),13)+'</svg>');
+ return svgURI(header+T(38,94,tr('Integrisana pasivna ventilacija','Integrated passive ventilation'),28)+T(90,135,tr('Poleđina','Rear view'))+T(390,135,tr('Bočni presek','Side section'))+'<rect x="90" y="155" width="185" height="325" rx="24" fill="url(#wood)"/><rect x="107" y="173" width="151" height="289" rx="13" fill="#d8b38a" stroke="#80603e"/><path d="M122 172H243M122 462H243" stroke="#443629" stroke-width="5" stroke-linecap="round"/><rect x="395" y="155" width="98" height="325" rx="14" fill="url(#wood)"/><rect x="407" y="172" width="69" height="290" rx="3" fill="#f1e8db"/><rect x="410" y="200" width="5" height="235" fill="#bd392a"/><rect x="420" y="198" width="8" height="240" fill="#808585"/>'+Array.from({length:14},(_,i)=>'<path d="M428 '+(205+i*16)+'h19" stroke="#808585" stroke-width="4"/>').join('')+'<rect x="477" y="185" width="16" height="264" fill="#c49a6d"/><path d="M525 453H459V425" stroke="#427e9d" stroke-width="3" fill="none" marker-end="url(#cold)"/><path d="M459 410V322" stroke="#427e9d" stroke-width="3" fill="none" marker-end="url(#cold)"/><path d="M459 310V185H525" stroke="#b84c36" stroke-width="3" fill="none" marker-end="url(#hot)"/>'+T(540,183,tr('Izlaz toplog vazduha','Warm air outlet'))+T(540,207,tr('Gornji zadnji spoj','Upper rear seam'),13)+'<path d="M440 285H525" stroke="#7b7973"/>'+T(540,281,tr('Aluminijumski hladnjak','Aluminium heat sink'))+T(540,305,tr('Vertikalna rebra','Vertical fins'),13)+T(540,451,tr('Ulaz hladnog vazduha','Cool air intake'))+T(540,475,tr('Donji zadnji spoj','Lower rear seam'),13)+T(38,540,tr('Koncept prirodne konvekcije · termička provera na prototipu','Natural convection concept · prototype thermal validation required'),13)+'</svg>');
+}
+function gallery(){
+ const c=document.createElement('canvas');c.width=960;c.height=720;const x=c.getContext('2d');x.fillStyle='#f6f4ef';x.fillRect(0,0,960,720);const tmp=document.createElement('canvas');tmp.width=960;tmp.height=720;model(tmp.getContext('2d'),960,720,-.38,.88);x.drawImage(tmp,0,0);window.imageAssets['/assets/v4-form.webp']=c.toDataURL('image/png');window.imageAssets['/assets/v4-hero.webp']=window.imageAssets['/assets/v4-form.webp'];window.imageAssets['/assets/v4-detail.webp']=diagram(true);window.imageAssets['/assets/v4-layers.webp']=diagram();
+}
+let dispose=()=>{},paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mount(){
+ dispose();gallery();
+ const stage=document.querySelector('#edition .hero-image .bs-turntable-stage');if(!stage)return;
+ stage.replaceChildren();stage.classList.add('r46-stage');
+ const canvas=document.createElement('canvas');canvas.className='r46-model';canvas.setAttribute('aria-hidden','true');stage.appendChild(canvas);
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const bar=document.createElement('div');bar.className='r46-controls';const btn=document.createElement('button');btn.type='button';bar.appendChild(btn);stage.after(bar);
+ let raf=0,visible=true,a=-.38,last=0;
+ const sync=()=>{btn.textContent=paused?tr('▶ Pokreni rotaciju','▶ Start rotation'):tr('Ⅱ Pauziraj rotaciju','Ⅱ Pause rotation');btn.setAttribute('aria-pressed',String(!paused));};
+ function paint(){const w=Math.max(300,Math.min(1100,Math.round(stage.clientWidth*Math.min(devicePixelRatio||1,2))));const h=Math.round(w*.92);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}model(ctx,w,h,a);}
+ function tick(t){raf=0;if(paused||!visible||document.hidden){last=0;return;}if(last)a+=(t-last)*Math.PI/15000;last=t;paint();raf=requestAnimationFrame(tick);}
+ function start(){if(!raf&&!paused&&visible&&!document.hidden)raf=requestAnimationFrame(tick);}
+ btn.onclick=()=>{paused=!paused;last=0;sync();if(paused){cancelAnimationFrame(raf);raf=0;}else start();};
+ const ro=new ResizeObserver(paint);ro.observe(stage);const io=new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible)start();},{threshold:.02});io.observe(stage);
+ const visibility=()=>{if(!document.hidden)start();};document.addEventListener('visibilitychange',visibility);
+ paint();sync();start();dispose=()=>{cancelAnimationFrame(raf);ro.disconnect();io.disconnect();bar.remove();document.removeEventListener('visibilitychange',visibility);};
+ const img=document.querySelector('#gallery-image');if(img)img.src=window.imageAssets['/assets/v4-form.webp'];
+}
+window.addEventListener('biospectra:edition-change',mount);
+mount();
+})();
