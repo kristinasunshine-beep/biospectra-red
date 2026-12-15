@@ -1,5 +1,5 @@
 /* BIOSPECTRA RED: offline shell without interfering with media playback. */
-const CACHE_NAME = 'biospectra-red-pwa-r34';
+const CACHE_NAME = 'biospectra-red-pwa-r46';
 const APP_SHELL = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const APP_SHELL = [
   './icons/icon-r32-512.png',
   './icons/maskable-r32-512.png',
   './icons/apple-touch-r32.png',
-  './assets/hero-rotation-poster.webp'
+  './assets/r46-oak-model.js?v=46'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(
