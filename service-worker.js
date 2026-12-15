@@ -1,12 +1,10 @@
 /* BIOSPECTRA RED: offline shell without interfering with media playback. */
-const CACHE_NAME = 'biospectra-red-pwa-r55-park-hero';
+const CACHE_NAME = 'biospectra-red-pwa-r56-restore-r54';
 const APP_SHELL = [
   './',
   './index.html',
-  './assets/ritual.webp',
   './assets/pet-scene.webp',
   './assets/pet-hero-r55.webp',
-  './assets/edition.webp',
   './assets/hero-r53-poster.webp',
   './BIOSPECTRA_PET_R08.html',
   './manifest.webmanifest',
