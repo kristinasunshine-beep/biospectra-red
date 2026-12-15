@@ -93,8 +93,13 @@ function mount(){
  const bar=document.createElement('div');bar.className='r46-controls';const btn=document.createElement('button');btn.type='button';bar.appendChild(btn);stage.after(bar);
  let raf=0,visible=true,a=-.38,last=0,phase=0;
  const sync=()=>{btn.textContent=paused?tr('▶ Pokreni rotaciju','▶ Start rotation'):tr('Ⅱ Pauziraj rotaciju','Ⅱ Pause rotation');btn.setAttribute('aria-pressed',String(!paused));};
- function paint(){const w=Math.max(300,Math.min(1100,Math.round(stage.clientWidth*Math.min(devicePixelRatio||1,2))));const h=Math.round(w*.92);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}model(ctx,w,h,a);}
- function tick(t){raf=0;if(paused||!visible||document.hidden){last=0;return;}if(last)phase+=Math.min(t-last,100)*2*Math.PI/28000;last=t;a=-.02-.36*Math.cos(phase);paint();raf=requestAnimationFrame(tick);}
+ function paint(){const w=Math.max(300,Math.min(1100,Math.round(stage.clientWidth*Math.min(devicePixelRatio||1,2))));const h=Math.round(w*.75);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}const scene=document.createElement('canvas');scene.width=w;scene.height=h;const sc=scene.getContext('2d');model(sc,w,h,a,.78);
+ ctx.clearRect(0,0,w,h);
+ const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#e9dfd4');bg.addColorStop(.64,'#e4d6c8');bg.addColorStop(1,'#d4c1af');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ const light=ctx.createRadialGradient(w*.36,h*.24,0,w*.36,h*.24,w*.66);light.addColorStop(0,'rgba(255,250,239,.68)');light.addColorStop(1,'rgba(255,250,239,0)');ctx.fillStyle=light;ctx.fillRect(0,0,w,h);
+ const floor=ctx.createLinearGradient(0,h*.76,0,h);floor.addColorStop(0,'rgba(112,81,58,0)');floor.addColorStop(.3,'rgba(112,81,58,.035)');floor.addColorStop(1,'rgba(112,81,58,.10)');ctx.fillStyle=floor;ctx.fillRect(0,h*.76,w,h*.24);
+ ctx.drawImage(scene,0,0);}
+ function tick(t){raf=0;if(paused||!visible||document.hidden){last=0;return;}if(last)phase+=Math.min(t-last,100)*2*Math.PI/34000;last=t;a=-.08-.30*Math.cos(phase);paint();raf=requestAnimationFrame(tick);}
  function start(){if(!raf&&!paused&&visible&&!document.hidden)raf=requestAnimationFrame(tick);}
  btn.onclick=()=>{paused=!paused;last=0;sync();if(paused){cancelAnimationFrame(raf);raf=0;}else start();};
  const ro=typeof ResizeObserver==='function'?new ResizeObserver(paint):null;ro?.observe(stage);const io=typeof IntersectionObserver==='function'?new IntersectionObserver(e=>{visible=e[0].isIntersecting;last=0;if(visible)start();},{threshold:.02}):null;io?.observe(stage);
