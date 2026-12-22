@@ -1,5 +1,5 @@
 /* BIOSPECTRA RED: offline shell without interfering with media playback. */
-const CACHE_NAME = 'biospectra-red-pwa-r56-restore-r54';
+const CACHE_NAME = 'biospectra-red-pwa-r57-pbm-pet';
 const APP_SHELL = [
   './',
   './index.html',
